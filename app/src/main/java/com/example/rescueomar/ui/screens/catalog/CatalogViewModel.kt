@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.rescueomar.data.repository.PetRepository
+import com.example.rescueomar.domain.model.Pet
 import com.example.rescueomar.model.FilterState
-import com.example.rescueomar.model.Pet
 import com.example.rescueomar.model.SizeFilter
 import com.example.rescueomar.model.SpeciesFilter
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,9 +29,9 @@ class CatalogViewModel(
     private val _filterState = MutableStateFlow(FilterState())
 
     val uiState: StateFlow<CatalogUiState> = combine(
-        petRepository.observeAllPets(),
+        petRepository.observePets(),
         _filterState
-    ) { allPets, filters ->
+    ) { allPets: List<Pet>, filters: FilterState ->
         val filtered = allPets.filter { pet ->
             val matchesQuery = filters.query.isBlank() ||
                     pet.name.contains(filters.query.trim(), ignoreCase = true) ||

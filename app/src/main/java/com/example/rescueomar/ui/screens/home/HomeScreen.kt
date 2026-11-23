@@ -54,10 +54,10 @@ fun HomeScreen(
     onNavigateToReportForm: () -> Unit,
     onNavigateToMyReports: () -> Unit,
     onLogout: () -> Unit,
-    onPetClick: (Int) -> Unit
+    onPetClick: (String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
-    val userName = state.user?.name ?: "Omar"
+    val userName = "Omar"
 
     Scaffold(
         topBar = {

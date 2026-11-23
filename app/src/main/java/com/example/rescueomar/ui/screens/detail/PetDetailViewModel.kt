@@ -4,14 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.rescueomar.data.repository.PetRepository
-import com.example.rescueomar.model.Pet
+import com.example.rescueomar.domain.model.Pet
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class PetDetailViewModel(
-    petId: Int,
+    private val petId: String,
     private val petRepository: PetRepository
 ) : ViewModel() {
 
@@ -24,13 +24,14 @@ class PetDetailViewModel(
 
     fun toggleFavorite() {
         val current = pet.value ?: return
+        val idToToggle = current.id.ifBlank { petId }
         viewModelScope.launch {
-            petRepository.toggleFavorite(current.id, current.isFavorite)
+            petRepository.toggleFavorite(idToToggle, current.isFavorite)
         }
     }
 
     class Factory(
-        private val petId: Int,
+        private val petId: String,
         private val petRepository: PetRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

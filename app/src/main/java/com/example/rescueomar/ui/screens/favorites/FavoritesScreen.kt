@@ -28,7 +28,7 @@ import com.example.rescueomar.ui.components.PetCard
 fun FavoritesScreen(
     viewModel: FavoritesViewModel,
     onBack: () -> Unit,
-    onPetClick: (Int) -> Unit
+    onPetClick: (String) -> Unit
 ) {
     val favorites by viewModel.favoritePets.collectAsState()
 
@@ -61,7 +61,7 @@ fun FavoritesScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(favorites, key = { it.id }) { pet ->
+                items(favorites, key = { it.id.ifBlank { it.name } }) { pet ->
                     PetCard(
                         pet = pet,
                         onClick = { onPetClick(pet.id) },

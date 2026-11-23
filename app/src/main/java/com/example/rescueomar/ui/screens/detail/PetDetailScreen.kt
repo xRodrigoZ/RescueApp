@@ -33,11 +33,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.rescueomar.domain.model.Pet
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +48,7 @@ fun PetDetailScreen(
     viewModel: PetDetailViewModel,
     onBack: () -> Unit
 ) {
-    val pet by viewModel.pet.collectAsState()
+    val pet: Pet? by viewModel.pet.collectAsState()
 
     Scaffold(
         topBar = {
@@ -66,12 +68,16 @@ fun PetDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-                contentAlignment = androidx.compose.ui.Alignment.Center
+                contentAlignment = Alignment.Center
             ) {
                 Text("Cargando información de la mascota...")
             }
             return@Scaffold
         }
+
+        val isAvailable = !currentPet.isAdopted
+        val statusText = if (isAvailable) "Disponible" else "Adoptado"
+        val ageText = currentPet.age.ifBlank { "Edad no especificada" }
 
         Column(
             modifier = Modifier
@@ -85,9 +91,9 @@ fun PetDetailScreen(
                     .height(260.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                if (!currentPet.imageUri.isNullOrBlank()) {
+                if (!currentPet.imageUrl.isNullOrBlank()) {
                     AsyncImage(
-                        model = currentPet.imageUri,
+                        model = currentPet.imageUrl,
                         contentDescription = currentPet.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -107,14 +113,14 @@ fun PetDetailScreen(
                     )
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = if (currentPet.available) {
+                        color = if (isAvailable) {
                             MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceVariant
                         }
                     ) {
                         Text(
-                            text = currentPet.statusFormatted,
+                            text = statusText,
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
@@ -135,7 +141,7 @@ fun PetDetailScreen(
                     ) {
                         DetailRow("Especie", currentPet.species)
                         DetailRow("Raza", currentPet.breed)
-                        DetailRow("Edad", currentPet.ageFormatted)
+                        DetailRow("Edad", ageText)
                         DetailRow("Tamaño", currentPet.size)
                     }
                 }
@@ -154,7 +160,9 @@ fun PetDetailScreen(
 
                 Card(
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -192,7 +200,11 @@ fun PetDetailScreen(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Icon(
-                        imageVector = if (currentPet.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        imageVector = if (currentPet.isFavorite) {
+                            Icons.Rounded.Favorite
+                        } else {
+                            Icons.Rounded.FavoriteBorder
+                        },
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.size(8.dp))

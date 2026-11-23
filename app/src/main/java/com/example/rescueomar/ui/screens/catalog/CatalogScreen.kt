@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.rescueomar.domain.model.Pet
 import com.example.rescueomar.ui.components.EmptyOrErrorState
 import com.example.rescueomar.ui.components.FilterChipsBar
 import com.example.rescueomar.ui.components.PetCard
@@ -31,7 +32,7 @@ import com.example.rescueomar.ui.components.PetCard
 fun CatalogScreen(
     viewModel: CatalogViewModel,
     onBack: () -> Unit,
-    onPetClick: (Int) -> Unit
+    onPetClick: (String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -87,7 +88,10 @@ fun CatalogScreen(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    items(state.pets, key = { it.id }) { pet ->
+                    items(
+                        items = state.pets,
+                        key = { pet: Pet -> pet.id.ifBlank { pet.name } }
+                    ) { pet: Pet ->
                         PetCard(
                             pet = pet,
                             onClick = { onPetClick(pet.id) },

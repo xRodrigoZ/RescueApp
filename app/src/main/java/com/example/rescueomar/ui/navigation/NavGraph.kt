@@ -100,9 +100,9 @@ fun NavGraph(
 
         composable(
             route = AppRoute.PetDetail.route,
-            arguments = listOf(navArgument("petId") { type = NavType.IntType })
+            arguments = listOf(navArgument("petId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val petId = backStackEntry.arguments?.getInt("petId") ?: 0
+            val petId = backStackEntry.arguments?.getString("petId").orEmpty()
             val vm: PetDetailViewModel = viewModel(
                 factory = PetDetailViewModel.Factory(petId, app.petRepository)
             )
@@ -174,9 +174,9 @@ fun NavGraph(
 
         composable(
             route = AppRoute.ReportDetail.route,
-            arguments = listOf(navArgument("reportId") { type = NavType.IntType })
+            arguments = listOf(navArgument("reportId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getInt("reportId") ?: 0
+            val reportId = backStackEntry.arguments?.getString("reportId").orEmpty()
             val vm: ReportsViewModel = viewModel(
                 factory = ReportsViewModel.Factory(app.reportRepository, app.sessionRepository)
             )

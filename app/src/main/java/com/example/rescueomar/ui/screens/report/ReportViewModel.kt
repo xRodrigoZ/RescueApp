@@ -164,7 +164,8 @@ class ReportViewModel(
             return
         }
 
-        if (current.previewPhotoUri == null || !current.isPhotoAccepted) {
+        val photoUri = current.previewPhotoUri
+        if (photoUri == null || !current.isPhotoAccepted) {
             _uiState.update {
                 it.copy(errorMessage = "Debes tomar una fotografía y aceptarla antes de generar el reporte.")
             }
@@ -179,39 +180,38 @@ class ReportViewModel(
             return
         }
 
-        val activeUserEmail = sessionRepository.currentUser.value?.email ?: SessionRepository.TEST_USER_1_EMAIL
-
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
-            val savedPathUri = imageStorageManager.saveImagePermanently(current.previewPhotoUri)
-            imageStorageManager.deleteTempFile(currentTempFile)
-            currentTempFile = null
 
-            if (savedPathUri == null) {
-                _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        errorMessage = "No se pudo guardar la fotografía localmente."
-                    )
-                }
-                return@launch
-            }
-
-            reportRepository.createReport(
-                userEmail = activeUserEmail,
+            val result = reportRepository.createReport(
                 species = current.selectedAnimalType.label,
                 description = current.description,
                 latitude = loc.latitude,
                 longitude = loc.longitude,
-                imageUri = savedPathUri
+                imageUri = photoUri
             )
 
-            _uiState.update {
-                it.copy(
-                    isSaving = false,
-                    reportSaved = true
-                )
-            }
+            imageStorageManager.deleteTempFile(currentTempFile)
+            currentTempFile = null
+
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            reportSaved = true
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isSaving = false,
+                            errorMessage = error.message ?: "Error al guardar el reporte."
+                        )
+                    }
+                }
+            )
         }
     }
 

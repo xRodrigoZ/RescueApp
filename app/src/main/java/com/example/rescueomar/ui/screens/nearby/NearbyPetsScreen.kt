@@ -68,7 +68,7 @@ import kotlin.math.roundToInt
 fun NearbyPetsScreen(
     viewModel: NearbyPetsViewModel,
     onBack: () -> Unit,
-    onPetDetailClick: (Int) -> Unit
+    onPetDetailClick: (String) -> Unit
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
@@ -373,7 +373,7 @@ private fun SelectedPetInfoCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
-                model = item.pet.imageUri,
+                model = item.pet.imageUrl,
                 contentDescription = item.pet.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.rescueomar.data.location.LocationTracker
 import com.example.rescueomar.data.repository.PetRepository
+import com.example.rescueomar.domain.model.Pet
 import com.example.rescueomar.model.LocationPoint
 import com.example.rescueomar.model.LocationUiState
-import com.example.rescueomar.model.Pet
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,7 +45,7 @@ class NearbyPetsViewModel(
 
     init {
         viewModelScope.launch {
-            petRepository.observeAllPets().collect { pets ->
+            petRepository.observePets().collect { pets ->
                 allPets = pets
                 val activeLoc = (_uiState.value.locationState as? LocationUiState.Active)?.currentLocation
                 if (activeLoc != null) {

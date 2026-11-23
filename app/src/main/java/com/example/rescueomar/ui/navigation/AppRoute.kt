@@ -11,10 +11,10 @@ sealed class AppRoute(val route: String) {
     data object MyReports : AppRoute("my_reports")
 
     data object PetDetail : AppRoute("pet_detail/{petId}") {
-        fun createRoute(petId: Int) = "pet_detail/$petId"
+        fun createRoute(petId: String) = "pet_detail/$petId"
     }
 
     data object ReportDetail : AppRoute("report_detail/{reportId}") {
-        fun createRoute(reportId: Int) = "report_detail/$reportId"
+        fun createRoute(reportId: String) = "report_detail/$reportId"
     }
 }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +39,7 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportDetailScreen(
-    reportId: Int,
+    reportId: String,
     viewModel: ReportsViewModel,
     onBack: () -> Unit
 ) {
@@ -49,7 +49,7 @@ fun ReportDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalle del reporte #$reportId") },
+                title = { Text("Detalle del reporte") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Rounded.ArrowBack, contentDescription = "Regresar")
@@ -64,7 +64,7 @@ fun ReportDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-                contentAlignment = androidx.compose.ui.Alignment.Center
+                contentAlignment = Alignment.Center
             ) {
                 Text("Cargando reporte...")
             }
@@ -78,7 +78,7 @@ fun ReportDetailScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             AsyncImage(
-                model = current.imageUri,
+                model = current.imageUrl ?: current.imageUri,
                 contentDescription = "Fotografía del reporte",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

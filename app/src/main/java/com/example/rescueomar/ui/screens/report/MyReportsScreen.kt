@@ -34,6 +34,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.rescueomar.model.PetReport
+import com.example.rescueomar.domain.model.PetReport
 import com.example.rescueomar.ui.components.EmptyOrErrorState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,10 +51,11 @@ import com.example.rescueomar.ui.components.EmptyOrErrorState
 fun MyReportsScreen(
     viewModel: ReportsViewModel,
     onBack: () -> Unit,
-    onReportClick: (Int) -> Unit,
+    onReportClick: (String) -> Unit,
     onCreateNewReport: () -> Unit
 ) {
-    val reports by viewModel.reports.collectAsState()
+    val rawReports by viewModel.reports.collectAsState()
+    val reports = remember(rawReports) { rawReports.distinctBy { it.id } }
 
     Scaffold(
         topBar = {
@@ -120,7 +122,7 @@ private fun ReportCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
-                model = report.imageUri,
+                model = report.imageUrl ?: report.imageUri,
                 contentDescription = report.species,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

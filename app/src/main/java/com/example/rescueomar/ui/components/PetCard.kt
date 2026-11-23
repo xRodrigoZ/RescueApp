@@ -32,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.rescueomar.model.Pet
+import com.example.rescueomar.domain.model.Pet
 
 @Composable
 fun PetCard(
@@ -41,6 +41,10 @@ fun PetCard(
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isAvailable = !pet.isAdopted
+    val imageModel = pet.imageUrl
+    val ageLabel = pet.age.ifBlank { "Edad no especificada" }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -58,9 +62,9 @@ fun PetCard(
                     .height(175.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                if (!pet.imageUri.isNullOrBlank()) {
+                if (!imageModel.isNullOrBlank()) {
                     AsyncImage(
-                        model = pet.imageUri,
+                        model = imageModel,
                         contentDescription = pet.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -82,7 +86,7 @@ fun PetCard(
                 // Badge de estado de adopción
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = if (pet.available) {
+                    color = if (isAvailable) {
                         MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant
@@ -92,10 +96,10 @@ fun PetCard(
                         .padding(12.dp)
                 ) {
                     Text(
-                        text = if (pet.available) "Disponible" else "Adoptado",
+                        text = if (isAvailable) "Disponible" else "Adoptado",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (pet.available) {
+                        color = if (isAvailable) {
                             MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -128,7 +132,7 @@ fun PetCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = pet.ageFormatted,
+                        text = ageLabel,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold

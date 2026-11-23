@@ -8,22 +8,24 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PetDao {
-
-    @Query("SELECT * FROM pets ORDER BY id ASC")
+    @Query("SELECT * FROM pets ORDER BY id DESC")
     fun observeAllPets(): Flow<List<PetEntity>>
 
-    @Query("SELECT * FROM pets WHERE isFavorite = 1 ORDER BY name ASC")
+    @Query("SELECT * FROM pets WHERE isFavorite = 1 ORDER BY id DESC")
     fun observeFavoritePets(): Flow<List<PetEntity>>
 
-    @Query("SELECT * FROM pets WHERE id = :petId LIMIT 1")
-    fun observePetById(petId: Int): Flow<PetEntity?>
-
-    @Query("UPDATE pets SET isFavorite = :isFavorite WHERE id = :petId")
-    suspend fun updateFavoriteStatus(petId: Int, isFavorite: Boolean)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(pets: List<PetEntity>)
+    @Query("SELECT * FROM pets WHERE remoteId = :id OR CAST(id AS TEXT) = :id LIMIT 1")
+    fun observePetById(id: String): Flow<PetEntity?>
 
     @Query("SELECT COUNT(*) FROM pets")
     suspend fun countPets(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(pets: List<PetEntity>)
+
+    @Query("UPDATE pets SET isFavorite = :isFavorite WHERE remoteId = :id OR CAST(id AS TEXT) = :id")
+    suspend fun setFavorite(id: String, isFavorite: Boolean)
+
+    @Query("DELETE FROM pets")
+    suspend fun clearAll()
 }

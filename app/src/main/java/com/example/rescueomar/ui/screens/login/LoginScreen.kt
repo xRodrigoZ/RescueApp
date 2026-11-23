@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.rescueomar.data.repository.SessionRepository
 
 @Composable
 fun LoginScreen(
@@ -78,13 +79,17 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Bienvenido a RescueOmar",
+                text = if (state.isRegisterMode) "Crear cuenta" else "Bienvenido a RescueOmar",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
 
             Text(
-                text = "Inicia sesión para adoptar o reportar mascotas",
+                text = if (state.isRegisterMode) {
+                    "Regístrate para adoptar o reportar mascotas"
+                } else {
+                    "Inicia sesión para adoptar o reportar mascotas"
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -98,10 +103,24 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
+                    if (state.isRegisterMode) {
+                        OutlinedTextField(
+                            value = state.name,
+                            onValueChange = viewModel::onNameChange,
+                            label = { Text("Nombre") },
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Rounded.Badge, contentDescription = null) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     OutlinedTextField(
                         value = state.identifier,
                         onValueChange = viewModel::onIdentifierChange,
-                        label = { Text("Correo o usuario") },
+                        label = { Text("Correo electrónico") },
                         singleLine = true,
                         leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth(),
@@ -160,37 +179,44 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(18.dp))
 
                     Button(
-                        onClick = viewModel::onLoginClick,
+                        onClick = viewModel::onSubmitClick,
+                        enabled = !state.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
                         shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Iniciar sesión", style = MaterialTheme.typography.labelLarge)
+                        if (state.isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(22.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text(
+                                text = if (state.isRegisterMode) "Crear cuenta" else "Iniciar sesión",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         TextButton(
-                            onClick = {
-                                viewModel.onIdentifierChange(SessionRepository.TEST_USER_1_NAME)
-                                viewModel.onPasswordChange(SessionRepository.TEST_PASSWORD)
-                            }
+                            onClick = viewModel::toggleRegisterMode,
+                            enabled = !state.isLoading
                         ) {
-                            Text("Usuario 1: omar")
-                        }
-
-                        TextButton(
-                            onClick = {
-                                viewModel.onIdentifierChange(SessionRepository.TEST_USER_2_NAME)
-                                viewModel.onPasswordChange(SessionRepository.TEST_PASSWORD)
-                            }
-                        ) {
-                            Text("Usuario 2: rodrigo")
+                            Text(
+                                text = if (state.isRegisterMode) {
+                                    "¿Ya tienes cuenta? Inicia sesión"
+                                } else {
+                                    "Crear cuenta"
+                                }
+                            )
                         }
                     }
                 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1024325803178",
+    "project_id": "rescoe-32388",
+    "storage_bucket": "rescoe-32388.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1024325803178:android:bc04d6233fb6ec3a3904d3",
+        "android_client_info": {
+          "package_name": "com.example.rescueomar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDl4jkVk84fj8H4kiP1spWpw0sJH6kvR94"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
